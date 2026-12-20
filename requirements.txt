@@ -176,7 +176,7 @@ more-itertools==11.1.0
     # via
     #   jaraco-classes
     #   jaraco-functools
-ms-markets==6.5.1
+ms-markets==6.6.0
     # via valmer-connectors
 narwhals==2.25.0
     # via
@@ -459,7 +459,6 @@ uvicorn==0.52.4
     # via
     #   mainsequence-metatable
     #   mcp
-    #   ms-markets
     #   streamlit
 watchdog==6.0.0 ; sys_platform != 'darwin'
     # via streamlit

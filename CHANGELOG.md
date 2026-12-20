@@ -22,6 +22,13 @@
   change named the baseline `0001` on the wrong assumption that no Environment
   had applied the old revisions, and Production's migration Job failed with
   `Can't locate revision identified by '0003'`.
+- Workloads find the Markets API in the platform repository
+  `ms-markets-backend`: no repository named `MainSequenceMarkets` exists on the
+  platform since the Azure tenancy was rebuilt in December 2026. Every
+  `access.branches` entry of the workflow names `ms-markets-backend`, which a
+  `MainSequenceMarkets` entry would have made `not_found`, and `ms-markets`
+  moves to 6.6.0, whose client looks up the Markets API in that repository
+  (6.5.1 looks it up in `MainSequenceMarkets`).
 - The migration provider declares `branch_access`
   (`{"valmer_connectors": "editor"}`): every workload of the branch holds
   `editor` on its namespace, and nobody grants a workload User a role there or

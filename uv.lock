@@ -882,7 +882,7 @@ wheels = [
 
 [[package]]
 name = "ms-markets"
-version = "6.5.1"
+version = "6.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "alembic" },
@@ -901,11 +901,10 @@ dependencies = [
     { name = "quantlib" },
     { name = "requests" },
     { name = "sqlalchemy" },
-    { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a4/02/6a0849d933262a4ebe7d32ea62ae8dfadcd43611508ca6dbc16936789bdb/ms_markets-6.5.1.tar.gz", hash = "sha256:a4d8f3eea30069f3efa2926a1cf11c29ec9bee436c33d6d22f9e93ffafe15f2b", size = 3349284, upload-time = "2026-12-17T08:28:39.826Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/82/bc7d5a5bfa1fa28e875d42fdae3ba7242cf229c3b62ff4ca031f5bb4e607/ms_markets-6.6.0.tar.gz", hash = "sha256:a803a35559455bb5d550d5580c8d3aaab3c520931f2971749b8713cc3bc89168", size = 3160572, upload-time = "2026-12-20T17:22:53.468Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a3/31/6313a25f8dbbf2aad5a4db91785709130cedf79cc3f983cd4394401ac8bb/ms_markets-6.5.1-py3-none-any.whl", hash = "sha256:717989e7482282439a52001755fc8eb0b4eaf08d60964bab7bb5815217108099", size = 1063278, upload-time = "2026-12-17T08:28:37.524Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/6e/83dcf7582c61fd10bb3b24027e9ab9d171a0dc0446c5e6522cefd1ae3bb2/ms_markets-6.6.0-py3-none-any.whl", hash = "sha256:b46b9facc36460034257f34b1a6e5f34e6bfdc7c5e0fac468766c0b4ad8ba24a", size = 1062837, upload-time = "2026-12-20T17:22:51.984Z" },
 ]
 
 [[package]]
@@ -1983,7 +1982,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.141.1" },
     { name = "mainsequence", specifier = ">=9.0.53,<10" },
     { name = "mainsequence-metatable", specifier = ">=0.1.93,<0.2" },
-    { name = "ms-markets", specifier = "==6.5.1" },
+    { name = "ms-markets", specifier = "==6.6.0" },
     { name = "pandas-market-calendars", specifier = ">=5.4.0" },
     { name = "plotly", specifier = ">=6.8.0" },
     { name = "quantlib", specifier = ">=1.42.1" },

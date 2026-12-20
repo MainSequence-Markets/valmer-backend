@@ -28,10 +28,10 @@ MIGRATION_JOB_KEY = "migrate-valmer"
 # API with reader on its branch (workflow API 3.0.0 names a policy).
 METATABLES_BRANCH_READER = [{"repository": "MetaTables", "policy": "reader"}]
 # Workloads that reach Markets registries through the Markets API (ms-markets
-# ADR 0047) also discover it on the MainSequenceMarkets branch.
+# ADR 0047) also discover it on the ms-markets-backend branch.
 MARKETS_BRANCH_READER = [
     *METATABLES_BRANCH_READER,
-    {"repository": "MainSequenceMarkets", "policy": "reader"},
+    {"repository": "ms-markets-backend", "policy": "reader"},
 ]
 # The migration Job applies only Valmer's provider, the verification Job only
 # reads tables and the time-series backfill only copies table rows; none calls

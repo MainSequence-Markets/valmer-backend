@@ -16,12 +16,12 @@ not hold their new image back and would tie their promotion policy to the APIs' 
 Declarations" in `docs/deployment.md`). Keep every revision backward compatible (expand first). The
 file is workflow API 3.0.0, whose access entries name policies: every workload declares `reader` on
 the `MetaTables` branch, every workload that calls the Markets API also `reader` on the
-`MainSequenceMarkets` branch, and the control-plane API declares `runner` on each Job of
+`ms-markets-backend` branch, and the control-plane API declares `runner` on each Job of
 `JOB_LAUNCH_PROFILES`: add a launch profile and its grant together. No resource declares a Secret,
 Constant or Bucket: the deployment needs none, and a declaration on an object the Environment lacks
 blocks the whole push. Grants on the objects the source Jobs read are by hand ("Objects Outside
 MetaTables" in `docs/deployment.md`). A push needs the Environment's MetaTables API on the locked
-client's release (0.1.93 or later) and its ms-markets deployment on 6.5.1 with its migration
+client's release (0.1.93 or later) and its ms-markets deployment on 6.6.0 with its migration
 (revision `0040`) applied and its Markets API deployed. Workloads get `editor` on
 `valmer_connectors` only from the provider's `branch_access` (`BRANCH_ACCESS` in
 `valmer_connectors.markets`): never grant a workload User a role there and never add one to a

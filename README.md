@@ -133,9 +133,9 @@ Detailed guides:
   CodeRepository, Job, and Artifact APIs, plus the
   `mainsequence-metatable>=0.1.93,<0.2` client (imported and run as
   `metatables`) for MetaTables, updaters, and migrations, and exactly
-  `ms-markets==6.5.1`, the release the Environment's Markets deployment runs
+  `ms-markets==6.6.0`, the release the Environment's Markets deployment runs
 - For hosted runs and deployment, an Environment whose MetaTables API runs the
-  locked client's release, whose ms-markets deployment runs 6.5.1, has applied
+  locked client's release, whose ms-markets deployment runs 6.6.0, has applied
   its revision `0040` and serves the Markets API, and a person or people-only
   Team that owns the Valmer namespace (see "Teams And Namespaces" and "Markets API Access" in
   `docs/deployment.md`)
@@ -168,7 +168,7 @@ rollout while the previous release keeps serving. Do not run
 not migrate at application startup.
 
 Push only after the Environment's MetaTables API runs the release of the
-locked client, and the ms-markets 6.5.1 deployment's migration Job has
+locked client, and the ms-markets 6.6.0 deployment's migration Job has
 succeeded in the same DataSource. Nobody grants the workloads anything before
 the push: `migrate-valmer`'s first run creates `valmer_connectors`, which its
 branch owns, and the provider's `branch_access` gives every workload of the

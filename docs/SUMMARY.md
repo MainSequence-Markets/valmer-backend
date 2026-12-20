@@ -27,7 +27,7 @@
 - `docs/data-api.md`: the Valmer data API other applications read Valmer data through, its
   discovery, access and route contract (ADR 0010).
 - `docs/deployment.md`: publishing with Git and its Environment prerequisites
-  (the locked MetaTables release, ms-markets 6.5.1 migrated with its Markets
+  (the locked MetaTables release, ms-markets 6.6.0 migrated with its Markets
   API), the
   single workflow file and its declared access, the deployment migration Job,
   the Valmer namespace and its branch access, the cleanup of the Jobs that moved files, and
