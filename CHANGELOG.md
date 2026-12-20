@@ -12,6 +12,11 @@
   ms-markets 6 class instances, with the same names, identifiers, columns and
   keys as before, and `MarketsRepositoryContext` takes no namespace. The
   provider key and `valmer_connectors__alembic_version` are unchanged.
+- Revisions `0001` to `0003`, which no Environment had applied, are replaced
+  by one baseline `0001` with the same Valmer tables. The old `0001` also
+  created `ms_markets__index_values__t_1d`, which Markets creates itself since
+  its revision `0039`, so a fresh migration failed with `table ... already
+  exists`. The new baseline creates no Markets table.
 - The migration provider declares `branch_access`
   (`{"valmer_connectors": "editor"}`): every workload of the branch holds
   `editor` on its namespace, and nobody grants a workload User a role there or

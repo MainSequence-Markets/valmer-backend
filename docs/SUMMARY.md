@@ -33,7 +33,7 @@
   the Valmer namespace and its branch access, the cleanup of the Jobs that moved files, and
   verification commands.
 - `docs/time-series-instances.md`: Valmer's own discount-curve, Banxico fixing
-  and daily Index-value tables (revisions `0002` and `0003`) and the runbook of
+  and daily Index-value tables (revision `0001`) and the runbook of
   the release that starts writing them: hold the schedules, push, grant
   readers, copy the history with the `time-series-backfill` Job, rebind,
   verify, resume, and roll back.

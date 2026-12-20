@@ -194,6 +194,32 @@ class ValmerMigrationProviderTests(unittest.TestCase):
 
 ASSET_DETAILS_TABLE = "valmer_connectors__valmerassetdetails"
 
+# The Markets tables the baseline's foreign keys reference, with only the keyed columns.
+MARKETS_KEY_TABLES = (
+    "CREATE TABLE ms_markets__asset ("
+    "uid CHAR(32) PRIMARY KEY, unique_identifier VARCHAR(255) NOT NULL UNIQUE)",
+    "CREATE TABLE ms_markets__curve (unique_identifier VARCHAR(255) UNIQUE)",
+    "CREATE TABLE ms_markets__index (unique_identifier VARCHAR(255) UNIQUE)",
+    "CREATE TABLE ms_markets__indexformuladefinition (uid CHAR(32) PRIMARY KEY)",
+)
+
+
+def apply_baseline(database: Path) -> None:
+    """Create the Markets key tables, then run revision 0001 on a SQLite file."""
+
+    scripts = ScriptDirectory.from_config(
+        alembic_config_for_provider(migration, sqlalchemy_url="sqlite://")
+    )
+    engine = create_engine(f"sqlite:///{database}")
+    try:
+        with engine.begin() as connection:
+            for statement in MARKETS_KEY_TABLES:
+                connection.exec_driver_sql(statement)
+            with Operations.context(MigrationContext.configure(connection)):
+                scripts.get_revision("0001").module.upgrade()
+    finally:
+        engine.dispose()
+
 
 class ValmerAssetDetailsCascadeTests(unittest.TestCase):
     """A Valmer details row belongs to its Asset: deleting the Asset deletes it.
@@ -212,23 +238,12 @@ class ValmerAssetDetailsCascadeTests(unittest.TestCase):
         scripts = ScriptDirectory.from_config(
             alembic_config_for_provider(migration, sqlalchemy_url="sqlite://")
         )
-        self.assertEqual(scripts.get_heads(), ["0003"])
-        baseline = scripts.get_revision("0001").module
+        self.assertEqual(scripts.get_heads(), ["0001"])
         asset_uid = "a" * 32
 
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "valmer.sqlite"
-            engine = create_engine(f"sqlite:///{database}")
-            try:
-                with engine.begin() as connection:
-                    connection.exec_driver_sql(
-                        "CREATE TABLE ms_markets__asset ("
-                        "uid CHAR(32) PRIMARY KEY, unique_identifier VARCHAR(255) NOT NULL UNIQUE)"
-                    )
-                    with Operations.context(MigrationContext.configure(connection)):
-                        baseline.upgrade()
-            finally:
-                engine.dispose()
+            apply_baseline(database)
 
             connection = sqlite3.connect(database)
             try:
@@ -264,7 +279,7 @@ class ValmerAssetDetailsCascadeTests(unittest.TestCase):
 
 
 class ValmerTimeSeriesInstanceMigrationTests(unittest.TestCase):
-    """Revision 0002 creates Valmer's curve and fixing instances in its namespace."""
+    """Revision 0001 creates Valmer's curve, fixing and Index-value tables in its namespace."""
 
     def test_instances_copy_the_core_storage_contracts(self):
         from msm_pricing.time_index.curves.storage import DiscountCurvesStorage
@@ -296,28 +311,47 @@ class ValmerTimeSeriesInstanceMigrationTests(unittest.TestCase):
                 self.assertEqual(instance.__index_names__, core.__index_names__)
                 self.assertLessEqual(len(name), 63)
 
-    def test_revision_0002_creates_both_instances_on_sqlite(self):
-        scripts = ScriptDirectory.from_config(
-            alembic_config_for_provider(migration, sqlalchemy_url="sqlite://")
-        )
-        instances = scripts.get_revision("0002").module
-        self.assertEqual(scripts.get_revision("0002").down_revision, "0001")
+    def test_revision_0001_creates_no_markets_table(self):
+        """Markets migrates its own tables, ms_markets__index_values__t_1d included."""
 
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "valmer.sqlite"
-            engine = create_engine(f"sqlite:///{database}")
+            apply_baseline(database)
+            connection = sqlite3.connect(database)
             try:
-                with engine.begin() as connection:
-                    connection.exec_driver_sql(
-                        "CREATE TABLE ms_markets__curve (unique_identifier VARCHAR(255) UNIQUE)"
+                created = {
+                    row[0]
+                    for row in connection.execute(
+                        "SELECT name FROM sqlite_master WHERE type = 'table'"
                     )
-                    connection.exec_driver_sql(
-                        "CREATE TABLE ms_markets__index (unique_identifier VARCHAR(255) UNIQUE)"
-                    )
-                    with Operations.context(MigrationContext.configure(connection)):
-                        instances.upgrade()
+                }
             finally:
-                engine.dispose()
+                connection.close()
+
+        self.assertEqual(
+            {name for name in created if name.startswith("ms_markets__")},
+            {
+                "ms_markets__asset",
+                "ms_markets__curve",
+                "ms_markets__index",
+                "ms_markets__indexformuladefinition",
+            },
+        )
+        self.assertEqual(
+            {name for name in created if name.startswith("valmer_connectors__")},
+            {
+                "valmer_connectors__valmerassetdetails",
+                "valmer_connectors__vector_de_precios_valmer",
+                "valmer_connectors__discountcurvests__valmer",
+                "valmer_connectors__indexfixingsts__valmer",
+                "valmer_connectors__index_values__t_1d",
+            },
+        )
+
+    def test_revision_0001_creates_both_instances_on_sqlite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "valmer.sqlite"
+            apply_baseline(database)
 
             connection = sqlite3.connect(database)
             try:
@@ -332,30 +366,13 @@ class ValmerTimeSeriesInstanceMigrationTests(unittest.TestCase):
                 connection.close()
 
 
-    def test_revision_0003_creates_valmer_daily_index_values_on_sqlite(self):
-        scripts = ScriptDirectory.from_config(
-            alembic_config_for_provider(migration, sqlalchemy_url="sqlite://")
-        )
-        revision = scripts.get_revision("0003")
-        self.assertEqual(revision.down_revision, "0002")
+    def test_revision_0001_creates_valmer_daily_index_values_on_sqlite(self):
         table_name = ValmerDailyIndexValuesStorage.__table__.name
         self.assertEqual(table_name, "valmer_connectors__index_values__t_1d")
 
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "valmer.sqlite"
-            engine = create_engine(f"sqlite:///{database}")
-            try:
-                with engine.begin() as connection:
-                    connection.exec_driver_sql(
-                        "CREATE TABLE ms_markets__index (unique_identifier VARCHAR(255) UNIQUE)"
-                    )
-                    connection.exec_driver_sql(
-                        "CREATE TABLE ms_markets__indexformuladefinition (uid CHAR(32) PRIMARY KEY)"
-                    )
-                    with Operations.context(MigrationContext.configure(connection)):
-                        revision.module.upgrade()
-            finally:
-                engine.dispose()
+            apply_baseline(database)
 
             connection = sqlite3.connect(database)
             try:
