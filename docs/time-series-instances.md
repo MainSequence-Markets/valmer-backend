@@ -21,9 +21,9 @@ here before reading it to the end.
 
 | Series | Valmer table | Markets table it replaces (copy source) | Found by Markets through |
 | --- | --- | --- | --- |
-| Discount curves | `valmer_connectors__discountcurvests__valmer` (`valmer_connectors.DiscountCurvesTS.valmer`, revision `0002`) | `ms_markets__discountcurvests` (`DiscountCurvesTS`) | the default market-data set's `discount_curves` binding |
-| Index fixings | `valmer_connectors__indexfixingsts__valmer` (`valmer_connectors.IndexFixingsTS.valmer`, revision `0002`) | `ms_markets__indexfixingsts` (`IndexFixingsTS`) | the `interest_rate_index_fixings` binding |
-| Daily Index values | `valmer_connectors__index_values__t_1d` (`valmer_connectors.IndexValuesTS.1d`, revision `0003`) | none since 0.3.0 (see "Daily Index Values") | the Index dataset catalog, which discovers it |
+| Discount curves | `valmer_connectors__discountcurvests__valmer` (`valmer_connectors.DiscountCurvesTS.valmer`, revision `0001`) | `ms_markets__discountcurvests` (`DiscountCurvesTS`) | the default market-data set's `discount_curves` binding |
+| Index fixings | `valmer_connectors__indexfixingsts__valmer` (`valmer_connectors.IndexFixingsTS.valmer`, revision `0001`) | `ms_markets__indexfixingsts` (`IndexFixingsTS`) | the `interest_rate_index_fixings` binding |
+| Daily Index values | `valmer_connectors__index_values__t_1d` (`valmer_connectors.IndexValuesTS.1d`, revision `0001`) | none since 0.3.0 (see "Daily Index Values") | the Index dataset catalog, which discovers it |
 
 The curve and fixing instances are built with
 `msm.storage_instances.configured_time_index_instance`, the Index-value table
@@ -42,12 +42,12 @@ rollback target.
 
 ## Daily Index Values
 
-Daily Index values have no move since 0.3.0. Revision `0001` still creates the
-Markets table `ms_markets__index_values__t_1d` where it has never run, because
-applied revisions are immutable, but Valmer's migration provider no longer
-registers that table, so a fresh Environment migrates without any role on
-`mainsequence.markets` (valmer-connectors#4). Valmer neither writes nor reads
-it.
+Daily Index values have no move since 0.3.0. The Markets table
+`ms_markets__index_values__t_1d` belongs to Markets, whose own revision `0039`
+creates it; Valmer's revision `0001` creates no Markets table, and Valmer's
+migration provider registers none, so a fresh Environment migrates without any
+role on `mainsequence.markets` (valmer-connectors#4). Valmer neither writes nor
+reads it.
 
 An Environment that still holds Valmer rows in `ms_markets__index_values__t_1d`
 (the FRED and Banxico policy identifiers and `VALMER_CURVE_QUOTE.*`) copies
@@ -84,7 +84,7 @@ it would find a provider instance of them.
 
 ## Before You Start
 
-- The Valmer Team holds table `editor` on `ms_markets__discountcurvests` and
+- Valmer's branch holds table `editor` on `ms_markets__discountcurvests` and
   `ms_markets__indexfixingsts`, and `metadata_viewer` on the tables they
   reference ("Teams And Namespaces" in `docs/deployment.md`): the copy reads
   them, and its rollback writes them.
@@ -114,13 +114,13 @@ it would find a provider instance of them.
    ("Workflow Declarations" in `docs/deployment.md`), so check it again right
    after the push, or run the whole procedure between two scheduled runs
    (`0 13 * * 1-5`).
-2. **Push.** `migrate-valmer` applies revisions `0002` and `0003` before the
+2. **Push.** `migrate-valmer` applies revision `0001` before the
    API rolls out (`metatables migrations current --provider
-   valmer_connectors.migrations:migration` reports `0003`). Every Job takes the
+   valmer_connectors.migrations:migration` reports `0001`). Every Job takes the
    new image and from then on writes and reads only Valmer's tables, which are
    still empty.
 3. **Grant readers.** Grant `data_viewer` on Valmer's three tables to their
-   readers outside the Valmer Team: the Markets workload on all three (Markets
+   readers outside Valmer's branch: the Markets workload on all three (Markets
    reads curves and fixings by the binding's table uid, and its Index dataset
    catalog and value reads use the Index-value table), every application that
    prices with `msm_pricing` through the default market-data set, which reads
@@ -162,7 +162,7 @@ it would find a provider instance of them.
    `valmer_connectors.IndexValuesTS.1d` as a dataset of Valmer's Indexes with
    values (`Index.list_datasets` or `GET /api/v1/index/{uid}/datasets/`).
 8. **Clean up (a later release).** After a soak period, a release removes the
-   one-off move (and with it the rollback). The Valmer Team then drops its
+   one-off move (and with it the rollback). Valmer's branch then drops its
    table roles on `ms_markets__discountcurvests` and
    `ms_markets__indexfixingsts` and its `metadata_viewer` on the tables they
    reference, and Valmer holds nothing in `mainsequence.markets`.
@@ -171,7 +171,7 @@ it would find a provider instance of them.
 
 ## Rolling Back
 
-Before step 8, while the Valmer Team still holds its roles on the Markets tables
+Before step 8, while Valmer's branch still holds its roles on the Markets tables
 (the rollback reads Valmer's tables and writes the Markets tables):
 
 1. **Hold the schedules** as in step 1.
@@ -183,7 +183,7 @@ Before step 8, while the Valmer Team still holds its roles on the Markets tables
    tables again when they start.
 3. **Copy the rows Valmer's tables gained back.** The previous release has no
    backfill Job, so run the rollback from a checkout of this release where the
-   Valmer Team's grants apply: `valmer-connectors time-series backfill
+   branch's grants apply: `valmer-connectors time-series backfill
    --rollback --execute`, or `msm series rollback
    valmer_connectors.services.time_series_backfill:valmer_series_moves
    --execute`. Like the forward copy it writes only the rows the Markets tables

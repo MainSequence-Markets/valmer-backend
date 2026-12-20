@@ -269,7 +269,6 @@ def ensure_valmer_asset_detail_runtime(
         ) from exc
     _VALMER_ASSET_DETAILS_CONTEXT = MarketsRepositoryContext(
         timeout=timeout,
-        namespace=markets_runtime.namespace,
     )
     return _VALMER_ASSET_DETAILS_CONTEXT
 

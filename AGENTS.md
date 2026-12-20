@@ -21,10 +21,11 @@ the `MetaTables` branch, every workload that calls the Markets API also `reader`
 Constant or Bucket: the deployment needs none, and a declaration on an object the Environment lacks
 blocks the whole push. Grants on the objects the source Jobs read are by hand ("Objects Outside
 MetaTables" in `docs/deployment.md`). A push needs the Environment's MetaTables API on the locked
-client's release (0.1.57 or later), its ms-markets deployment on 3.0.2 with its migration (revision
-`0022`) applied and its Markets API deployed, the Valmer Team owning `valmer_connectors` with the
-table roles on `mainsequence.markets` that "Teams And Namespaces" lists, including every new
-workload User. See "Publishing", "Teams And Namespaces" and "Markets API Access" in
+client's release (0.1.93 or later) and its ms-markets deployment on 6.5.1 with its migration
+(revision `0040`) applied and its Markets API deployed. Workloads get `editor` on
+`valmer_connectors` only from the provider's `branch_access` (`BRANCH_ACCESS` in
+`valmer_connectors.markets`): never grant a workload User a role there and never add one to a
+Team; a person or a people-only Team owns the namespace. See "Publishing", "Teams And Namespaces" and "Markets API Access" in
 `docs/deployment.md`.
 
 Other applications read Valmer data only through the Valmer data API (ADR 0010,
@@ -56,7 +57,7 @@ caller through `User.get_logged_user()`. Do not read the caller from headers or 
 do not add a UID-header, process-account or other unauthenticated fallback. The platform launcher
 refuses to serve the app without that installation, and hosted requests must carry the
 platform-signed caller assertion, which must state the caller's `is_organization_admin` and, since
-SDK 9.0.29 (which ms-markets 3.0 requires), must not list its `team_uids`: membership is checked on
+SDK 9.0.29 (which ms-markets 3.0 and later require), must not list its `team_uids`: membership is checked on
 demand. Operators are only the UIDs in `VALMER_CONTROL_PLANE_OPERATOR_UIDS`; the admin flag and team
 membership grant nothing here. The SDK API-surfaces skill describes this contract (the vendored copy
 under `.agents/skills/mainsequence/` is still the 9.0.24 one until the skills are refreshed). See "Request Identity" in `docs/control-plane.md`.

@@ -12,23 +12,22 @@ import pandas as pd
 from msm.base import MarketsBase
 from msm.time_index.indices import (
     IndexUpdaterConfiguration,
+    IndexValuesInstance,
     IndexValuesUpdater,
-    configured_index_values_storage,
 )
 from pydantic import Field, field_validator, model_validator
 
 from valmer_connectors.markets import VALMER_MARKETS_NAMESPACE, VALMER_MARKETS_STORAGE_APP
 
+
 # Valmer's own canonical daily Index values (ms-markets ADR 0047, decision 4):
 # valmer_connectors__index_values__t_1d, identifier valmer_connectors.IndexValuesTS.1d,
-# in the valmer_connectors namespace, created by revision 0003. MarketsBase is the
+# in the valmer_connectors namespace, created by revision 0001. MarketsBase is the
 # declarative base of Valmer's own tables, so its migration provider owns it with them.
-ValmerDailyIndexValuesStorage = configured_index_values_storage(
-    cadence="1d",
-    namespace=VALMER_MARKETS_NAMESPACE,
-    storage_app=VALMER_MARKETS_STORAGE_APP,
-    base=MarketsBase,
-)
+class ValmerDailyIndexValuesStorage(IndexValuesInstance, MarketsBase):
+    __cadence__ = "1d"
+    __metatable_namespace__ = VALMER_MARKETS_NAMESPACE
+    __markets_storage_app__ = VALMER_MARKETS_STORAGE_APP
 
 
 class IndexObservationError(RuntimeError):
