@@ -70,7 +70,7 @@ def test_bootstrap_attaches_only_valmer_tables() -> None:
 
 
 def test_valmer_owns_its_daily_index_value_table() -> None:
-    from msm.time_index.indices import configured_index_values_storage
+    from msm.time_index.indices.storage import IndexValues1d
 
     from valmer_connectors.data_nodes.canonical_index_values import ValmerDailyIndexValuesStorage
 
@@ -82,7 +82,7 @@ def test_valmer_owns_its_daily_index_value_table() -> None:
     assert ValmerDailyIndexValuesStorage.__index_names__ == ["time_index", "index_identifier"]
     # The same columns as the Markets daily Index-value contract.
     assert [column.name for column in table.columns] == [
-        column.name for column in configured_index_values_storage(cadence="1d").__table__.columns
+        column.name for column in IndexValues1d.__table__.columns
     ]
     assert {key.target_fullname for key in table.foreign_keys} == {
         "ms_markets__index.unique_identifier",
@@ -433,9 +433,13 @@ def test_the_backfill_job_and_cli_forward_their_options(monkeypatch, capsys) -> 
 def test_msm_series_loads_the_valmer_moves() -> None:
     """``msm series move|rollback`` calls the module:callable the runbook names."""
 
-    from msm_cli.rename_preflight import load_objects
+    import importlib
 
-    moves = load_objects("valmer_connectors.services.time_series_backfill:valmer_series_moves")
+    # As msm_cli's series command resolves its module:callable argument.
+    module_name, _, attribute = (
+        "valmer_connectors.services.time_series_backfill:valmer_series_moves".partition(":")
+    )
+    moves = getattr(importlib.import_module(module_name), attribute)()
 
     assert [move.label for move in moves] == ["discount_curves", "index_fixings"]
 

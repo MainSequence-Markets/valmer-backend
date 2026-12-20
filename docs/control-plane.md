@@ -227,8 +227,8 @@ and key.
 The two repositories must be released in dependency order:
 
 1. confirm that the Environment's MetaTables API runs the locked client's release, that its
-   ms-markets deployment runs 3.0.2, has applied revision `0022` in the same DataSource and
-   serves the Markets API, and that the Valmer Team holds the grants "Teams And Namespaces" lists
+   ms-markets deployment runs 6.5.1, has applied revision `0040` in the same DataSource and
+   serves the Markets API, and that Valmer's branch holds the grants "Teams And Namespaces" lists
    (see "Publishing", "Teams And Namespaces" and "Markets API Access" in `docs/deployment.md`),
    then push `valmer-connectors`. Its API 3.0.0 workflow declares the FastAPI
    release by `source_path` (`api/valmer_control_plane/main.py`) with every-commit automatic
@@ -236,8 +236,8 @@ The two repositories must be released in dependency order:
    gates it on the `migrate-valmer` Job, keeps the pipeline Jobs outside the graph, declares
    MetaTables branch access on every workload, MainSequenceMarkets branch access on every workload
    that calls the Markets API, and grants the API `runner` on the Jobs it launches.
-   Before the migration step starts, add the new Jobs' workload Users to the Valmer Team (see
-   "Teams And Namespaces" in `docs/deployment.md`);
+   The new Jobs' workload Users need no grant: their branch gives them `editor` on
+   `valmer_connectors` (see "Teams And Namespaces" in `docs/deployment.md`);
 2. confirm that the workflow run's `migrate` step succeeded before its `deploy_api` step;
 3. confirm that only one Job per pipeline Job name remains, and delete the old Jobs that are
    still bound to the removed `valmer-control-plane-jobs.yaml` (see "Cleanup After The Push"

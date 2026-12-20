@@ -84,7 +84,7 @@ it would find a provider instance of them.
 
 ## Before You Start
 
-- The Valmer Team holds table `editor` on `ms_markets__discountcurvests` and
+- Valmer's branch holds table `editor` on `ms_markets__discountcurvests` and
   `ms_markets__indexfixingsts`, and `metadata_viewer` on the tables they
   reference ("Teams And Namespaces" in `docs/deployment.md`): the copy reads
   them, and its rollback writes them.
@@ -120,7 +120,7 @@ it would find a provider instance of them.
    new image and from then on writes and reads only Valmer's tables, which are
    still empty.
 3. **Grant readers.** Grant `data_viewer` on Valmer's three tables to their
-   readers outside the Valmer Team: the Markets workload on all three (Markets
+   readers outside Valmer's branch: the Markets workload on all three (Markets
    reads curves and fixings by the binding's table uid, and its Index dataset
    catalog and value reads use the Index-value table), every application that
    prices with `msm_pricing` through the default market-data set, which reads
@@ -162,7 +162,7 @@ it would find a provider instance of them.
    `valmer_connectors.IndexValuesTS.1d` as a dataset of Valmer's Indexes with
    values (`Index.list_datasets` or `GET /api/v1/index/{uid}/datasets/`).
 8. **Clean up (a later release).** After a soak period, a release removes the
-   one-off move (and with it the rollback). The Valmer Team then drops its
+   one-off move (and with it the rollback). Valmer's branch then drops its
    table roles on `ms_markets__discountcurvests` and
    `ms_markets__indexfixingsts` and its `metadata_viewer` on the tables they
    reference, and Valmer holds nothing in `mainsequence.markets`.
@@ -171,7 +171,7 @@ it would find a provider instance of them.
 
 ## Rolling Back
 
-Before step 8, while the Valmer Team still holds its roles on the Markets tables
+Before step 8, while Valmer's branch still holds its roles on the Markets tables
 (the rollback reads Valmer's tables and writes the Markets tables):
 
 1. **Hold the schedules** as in step 1.
@@ -183,7 +183,7 @@ Before step 8, while the Valmer Team still holds its roles on the Markets tables
    tables again when they start.
 3. **Copy the rows Valmer's tables gained back.** The previous release has no
    backfill Job, so run the rollback from a checkout of this release where the
-   Valmer Team's grants apply: `valmer-connectors time-series backfill
+   branch's grants apply: `valmer-connectors time-series backfill
    --rollback --execute`, or `msm series rollback
    valmer_connectors.services.time_series_backfill:valmer_series_moves
    --execute`. Like the forward copy it writes only the rows the Markets tables

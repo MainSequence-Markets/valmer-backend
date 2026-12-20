@@ -27,10 +27,10 @@
 - `docs/data-api.md`: the Valmer data API other applications read Valmer data through, its
   discovery, access and route contract (ADR 0010).
 - `docs/deployment.md`: publishing with Git and its Environment prerequisites
-  (the locked MetaTables release, ms-markets 3.0.2 migrated with its Markets
-  API and the Valmer Team), the
+  (the locked MetaTables release, ms-markets 6.5.1 migrated with its Markets
+  API), the
   single workflow file and its declared access, the deployment migration Job,
-  the Valmer namespaces and Team, the cleanup of the Jobs that moved files, and
+  the Valmer namespace and its branch access, the cleanup of the Jobs that moved files, and
   verification commands.
 - `docs/time-series-instances.md`: Valmer's own discount-curve, Banxico fixing
   and daily Index-value tables (revisions `0002` and `0003`) and the runbook of

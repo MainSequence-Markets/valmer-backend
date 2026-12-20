@@ -6,7 +6,7 @@ each in its own namespace, migrated by its own revisions:
 - discount curves (TIIE, SOFR, USD/MXN cross-currency, MXN government) in
   ``valmer_connectors__discountcurvests__valmer`` and Banxico Index fixings in
   ``valmer_connectors__indexfixingsts__valmer`` (revision ``0002``): instances
-  of the Markets storage contracts (``msm.storage_instances``), found by Markets
+  of the Markets storage contracts, declared as classes (ms-markets ADR 0066), found by Markets
   through the ``storage_table_uid`` of the default pricing market-data set's
   bindings, which the registry seed writes;
 - canonical daily Index values in ``valmer_connectors__index_values__t_1d``
@@ -25,13 +25,22 @@ from __future__ import annotations
 
 from typing import Any
 
+from msm.base import MarketsBase
+from msm_pricing.time_index.curves.storage import DiscountCurvesInstance
+from msm_pricing.time_index.index_fixings.storage import IndexFixingsInstance
+
 from valmer_connectors.markets import VALMER_MARKETS_NAMESPACE, VALMER_MARKETS_STORAGE_APP
 
 # The instance key; table names are <storage_app>__<core table>__<key>.
 VALMER_INSTANCE_KEY = "valmer"
 
+# MarketsBase is the declarative base of Valmer's own tables, so its migration provider owns the
+# instances with them.
+
 __all__ = [
     "VALMER_INSTANCE_KEY",
+    "ValmerDiscountCurves",
+    "ValmerIndexFixings",
     "storage_table_identifier",
     "valmer_discount_curves_instance",
     "valmer_index_fixings_instance",
@@ -39,35 +48,32 @@ __all__ = [
 ]
 
 
-def _instance(core_storage: type[Any]) -> type[Any]:
-    from msm.base import MarketsBase
-    from msm.storage_instances import configured_time_index_instance
+class ValmerDiscountCurves(DiscountCurvesInstance, MarketsBase):
+    """Valmer's discount-curve table, an instance of the Markets ``DiscountCurvesTS``."""
 
-    # MarketsBase is the declarative base of Valmer's own tables, so its
-    # migration provider owns the instances with them.
-    return configured_time_index_instance(
-        core_storage,
-        instance_key=VALMER_INSTANCE_KEY,
-        namespace=VALMER_MARKETS_NAMESPACE,
-        storage_app=VALMER_MARKETS_STORAGE_APP,
-        base=MarketsBase,
-    )
+    __instance_key__ = VALMER_INSTANCE_KEY
+    __metatable_namespace__ = VALMER_MARKETS_NAMESPACE
+    __markets_storage_app__ = VALMER_MARKETS_STORAGE_APP
+
+
+class ValmerIndexFixings(IndexFixingsInstance, MarketsBase):
+    """Valmer's Index-fixing table, an instance of the Markets ``IndexFixingsTS``."""
+
+    __instance_key__ = VALMER_INSTANCE_KEY
+    __metatable_namespace__ = VALMER_MARKETS_NAMESPACE
+    __markets_storage_app__ = VALMER_MARKETS_STORAGE_APP
 
 
 def valmer_discount_curves_instance() -> type[Any]:
     """Valmer's discount-curve table, an instance of the Markets ``DiscountCurvesTS``."""
 
-    from msm_pricing.time_index.curves.storage import DiscountCurvesStorage
-
-    return _instance(DiscountCurvesStorage)
+    return ValmerDiscountCurves
 
 
 def valmer_index_fixings_instance() -> type[Any]:
     """Valmer's Index-fixing table, an instance of the Markets ``IndexFixingsTS``."""
 
-    from msm_pricing.time_index.index_fixings.storage import IndexFixingsStorage
-
-    return _instance(IndexFixingsStorage)
+    return ValmerIndexFixings
 
 
 def valmer_time_series_instances() -> list[type[Any]]:

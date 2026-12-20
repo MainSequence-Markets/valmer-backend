@@ -304,7 +304,6 @@ def ensure_valmer_vector_runtime(
         ) from exc
     return MarketsRepositoryContext(
         timeout=timeout,
-        namespace=markets_runtime.namespace,
     )
 
 

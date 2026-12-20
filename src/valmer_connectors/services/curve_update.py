@@ -366,7 +366,6 @@ def load_mxn_government_curve_source_from_vector_storage(
         },
         data_source_uid=runtime_context.data_source_uid,
         timeout=timeout if timeout is not None else runtime_context.timeout,
-        namespace=runtime_context.namespace,
     )
     vector_table = ValmerVectorPricesStorage.__table__
     details_table = ValmerAssetDetailsTable.__table__

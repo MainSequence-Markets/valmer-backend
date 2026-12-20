@@ -4,6 +4,19 @@
 
 ### Fixed
 
+- The migration Job runs on MetaTables API 0.1.93, which gives a table
+  `namespaces` and no longer returns its single `namespace`. The repository
+  moves to `mainsequence-metatable` 0.1.93, `mainsequence` 9.0.53 and
+  `ms-markets` 6.5.1, the first Markets line that imports with that client.
+  Valmer's curve, fixing and daily Index-value tables are declared as
+  ms-markets 6 class instances, with the same names, identifiers, columns and
+  keys as before, and `MarketsRepositoryContext` takes no namespace. The
+  provider key and `valmer_connectors__alembic_version` are unchanged.
+- The migration provider declares `branch_access`
+  (`{"valmer_connectors": "editor"}`): every workload of the branch holds
+  `editor` on its namespace, and nobody grants a workload User a role there or
+  adds one to a Team.
+
 - A fresh Environment migrates without any role on `mainsequence.markets`
   (#4). The migration provider no longer registers the Markets table
   `ms_markets__index_values__t_1d` that revision `0001` creates, so the first

@@ -11,7 +11,6 @@ from msm.base import markets_table_name
 from msm.models.assets import AssetTable
 from msm.models.index_formulas import IndexFormulaDefinitionTable
 from msm.models.indices import IndexTable
-from msm.settings import markets_auto_register_namespace
 from msm_pricing.models.curves import CurveTable
 from sqlalchemy import create_engine
 
@@ -62,7 +61,6 @@ class ValmerMigrationProviderTests(unittest.TestCase):
             markets_table_name(
                 VALMER_TABLE_APP,
                 "alembic_version",
-                suffix=markets_auto_register_namespace(),
             ),
         )
         self.assertIsNone(ValmerAlembicVersion.__alembic_version_schema__)
@@ -108,7 +106,6 @@ class ValmerMigrationProviderTests(unittest.TestCase):
             markets_table_name(
                 VALMER_MARKETS_STORAGE_APP,
                 ValmerAssetDetailsTable.__markets_authored_identifier__,
-                suffix=markets_auto_register_namespace(),
             ),
         )
         self.assertEqual(
@@ -116,7 +113,6 @@ class ValmerMigrationProviderTests(unittest.TestCase):
             markets_table_name(
                 VALMER_MARKETS_STORAGE_APP,
                 ValmerVectorPricesStorage.__markets_authored_identifier__,
-                suffix=markets_auto_register_namespace(),
             ),
         )
         self.assertEqual(

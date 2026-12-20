@@ -25,20 +25,21 @@ Push only when the Environment is ready for this image:
 
 - its MetaTables API, the API release of the `MetaTables` repository's branch
   in that Environment, runs the release of the locked `mainsequence-metatable`
-  client (ms-markets 3.0.2 needs 0.1.57 or later). Keep the client and the
+  client (0.1.93; ms-markets 6.5.1 needs 0.1.92 or later). Keep the client and the
   API on one release. Clients since
   0.1.35 ignore unknown `/runtime-context/` fields, so the failure of the 0.1.20
   client against an API on 0.1.18 or older
   ([MetaTables issue #33](https://github.com/mainsequence-projects/MetaTables/issues/33))
   no longer applies;
-- its ms-markets deployment runs 3.0.2, that deployment's migration Job has
-  applied revision `0022` in the same DataSource (see [Migrations](#migrations)),
+- its ms-markets deployment runs 6.5.1, that deployment's migration Job has
+  applied revision `0040` in the same DataSource (see [Migrations](#migrations)),
   and its Markets API (the `api` release of the `MainSequenceMarkets`
   repository) is deployed;
-- the Valmer Team owns `valmer_connectors` and holds the table roles on
-  `mainsequence.markets` that [Teams And Namespaces](#teams-and-namespaces)
-  lists, and the Job and release workload Users that the push creates are
-  added to it before the `migrate` step starts;
+- a person or a people-only Team owns `valmer_connectors`, and, while the
+  one-off move remains, Valmer's code repository branch holds the table roles
+  on `mainsequence.markets` that [Teams And Namespaces](#teams-and-namespaces)
+  lists. Nobody grants the workloads a role on `valmer_connectors` or adds
+  them to a Team;
 - for the first 0.2.0 push, the schedules are held: from that image on Valmer
   writes and reads only its own tables, so its history is copied before they
   resume (steps 1 to 7 of `docs/time-series-instances.md`).
@@ -63,7 +64,7 @@ needs the backend's caller-assertion signing and key discovery
 `X-MainSequence-Caller-Assertion`. Without them the new revision starts but every
 API request answers 401 (503 while key discovery is down); nothing falls back to
 `X-User-UID`. The assertion must state the caller's `is_organization_admin`;
-since SDK 9.0.29, which ms-markets 3.0 requires, it must not list the caller's
+since SDK 9.0.29, which ms-markets 3.0 and later require, it must not list the caller's
 `team_uids` (membership is checked on demand), and an assertion that does is
 refused. The Environment's backend must therefore sign that claim set before
 this image serves requests; an image on SDK 9.0.22 to 9.0.28 expected
@@ -118,13 +119,13 @@ deployment and the previous release keeps serving; fix the revision and push
 again. Redeploying an older image does not roll the schema back.
 
 The Job needs the Environment's MetaTables API on the release of the locked
-client, and its workload User in the Valmer Team (see
+client. Its branch owns `valmer_connectors` (see
 [Teams And Namespaces](#teams-and-namespaces)). `upgrade_application` waits up
 to five minutes for a waking API, then finalizes the provider's tables in
-batches. A workload User without Writer on a namespace the provider registers
-tables in fails with `namespace_not_writable` and names the `caller_user_uid`;
-nothing of that table is registered and the API is not deployed. Add the
-member, then run the Job again or push a new commit: a failed workflow run does
+batches and declares `branch_access`. A refusal names the `caller_branch_uid`;
+nothing of that table is registered and the API is not deployed. The fix is a
+grant to that branch, never to the `caller_user_uid`; then run the Job again or
+push a new commit: a failed workflow run does
 not resume, and each commit gets its own run. Do not migrate the Environment by
 hand from a workstation.
 
@@ -255,19 +256,31 @@ them; it is the only Valmer process that attaches a table in
 `mainsequence.markets`. As the
 MetaTables guide
 (`deploy-application-migrations.md` in the `metatables-migrations` skill)
-describes, one Team per Environment owns the Valmer tables, for example
-`valmer-connectors-production`. With the MetaTables role names (`owner`,
-`editor`, `data_writer`, `data_viewer`, `metadata_viewer`):
+describes, the namespace `valmer_connectors` belongs to this repository's code
+repository branch, whose workloads registered its tables (MetaTables API
+0.1.93). The migration provider declares `branch_access`
+(`BRANCH_ACCESS = {"valmer_connectors": "editor"}` in
+`valmer_connectors.markets`): after each finalization `migrate-valmer` gives
+every workload of the branch, the Jobs and both APIs, `editor` there, on their
+first request and in every Environment, re-created or renamed ones included.
+Nobody grants a workload User a role on `valmer_connectors`, and no workload
+User joins a Team: a re-created Job gets a new User, and its branch does not
+change. A person or a people-only Team, for example
+`valmer-connectors-production`, holds `owner`.
 
-| Grant to the Valmer Team | Why |
+While the one-off move remains, an owner of the Markets tables grants Valmer's
+branch (the `caller_branch_uid` a refusal names) these roles, once per
+Environment. With the MetaTables role names (`owner`, `editor`, `data_writer`,
+`data_viewer`, `metadata_viewer`):
+
+| Grant to Valmer's branch | Why |
 | --- | --- |
-| `editor` (or `owner`) on the namespace `valmer_connectors` | its tables, the migration and the updaters that write them |
 | table `editor` on `ms_markets__discountcurvests` and `ms_markets__indexfixingsts`, until a later release | the one-off move reads them and its rollback runs the copy updater on them (`tables.operate_updaters`) |
 | `metadata_viewer` on the tables those two reference (`ms_markets__curve`, `ms_markets__index`) and on the tables their foreign keys reach in turn, until the same release | the move attaches the Markets tables, and attaching a Markets-namespace storage also attaches its foreign-key targets |
 | nothing else on `mainsequence.markets` | registries go through the Markets API |
 
-The data API's workload User joins the Valmer Team like the Jobs, which
-covers its reads of `valmer_connectors__valmerassetdetails` and
+The data API's role comes from the branch like the Jobs', which covers its
+reads of `valmer_connectors__valmerassetdetails` and
 `valmer_connectors__vector_de_precios_valmer`. Other applications read Valmer
 data through the data API and hold no role on those two tables, except a
 pipeline that references the vector by identifier as an input (ADR 0010,
@@ -292,16 +305,10 @@ fresh migration. These grants follow the MetaTables permission matrix
 (`security/permissions.md` in the `metatables-migrations` skill); confirm them
 in each Environment before removing the old namespace-wide grant.
 
-The Team's members are the workload Users of `migrate-valmer` and of every Job
-that writes (each pipeline Job except `pipeline-verification`), and of the two
-readers, `pipeline-verification` and the API. A `data_viewer` grant would do for
-those two; membership keeps the Team the tables' one owner. Each Job and
-release reports its `workload_user_uid`.
-
-A Job or release created by a push, including one moved to another file or
-key, has a new workload User that must be added. Until `migrate-valmer`'s
-workload User is a member and the namespace exists, the migration fails with
-`namespace_not_writable` and blocks the API rollout.
+Every workload of the branch holds `editor`, the readers `pipeline-verification`
+and the APIs included: the branch has one declaration, and a Job or release
+created by a push, including one moved to another file or key, has the role on
+its first request.
 
 ## Markets API Access
 

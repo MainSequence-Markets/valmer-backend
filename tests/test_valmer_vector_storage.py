@@ -12,7 +12,7 @@ from metatables.updaters.runner import UpdateRunner
 from msm.base import markets_table_name
 from msm.constants import ASSET_TYPE_BOND
 from msm.models.assets import AssetTable
-from msm.settings import ASSET_IDENTIFIER_DIMENSION, markets_auto_register_namespace
+from msm.settings import ASSET_IDENTIFIER_DIMENSION
 from sqlalchemy import Float
 
 from valmer_connectors.data_nodes.nodes import (
@@ -80,7 +80,6 @@ class ValmerVectorStorageTest(unittest.TestCase):
             markets_table_name(
                 VALMER_MARKETS_STORAGE_APP,
                 ValmerVectorPricesStorage.__markets_authored_identifier__,
-                suffix=markets_auto_register_namespace(),
             ),
         )
         self.assertEqual(
@@ -128,7 +127,6 @@ class ValmerVectorStorageTest(unittest.TestCase):
             markets_table_name(
                 VALMER_MARKETS_STORAGE_APP,
                 ValmerAssetDetailsTable.__markets_authored_identifier__,
-                suffix=markets_auto_register_namespace(),
             ),
         )
         self.assertEqual(

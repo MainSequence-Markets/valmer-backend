@@ -9,13 +9,11 @@ from msm.base import MARKETS_SCHEMA, markets_table_name
 from msm.models.assets import AssetTable
 from msm.models.index_formulas import IndexFormulaDefinitionTable
 from msm.models.indices import IndexTable
-from msm.settings import (
-    markets_auto_register_namespace,
-    markets_identifier,
-)
+from msm.settings import markets_identifier
 from msm_pricing.models.curves import CurveTable
 
 from valmer_connectors.markets import (
+    BRANCH_ACCESS,
     VALMER_MARKETS_NAMESPACE,
     VALMER_MARKETS_STORAGE_APP,
 )
@@ -100,11 +98,7 @@ ValmerAlembicVersion = build_alembic_version_metatable(
         namespace=VALMER_MARKETS_NAMESPACE,
     ),
     schema=MARKETS_SCHEMA,
-    table_name=markets_table_name(
-        VALMER_TABLE_APP,
-        "alembic_version",
-        suffix=markets_auto_register_namespace(),
-    ),
+    table_name=markets_table_name(VALMER_TABLE_APP, "alembic_version"),
 )
 
 
@@ -118,6 +112,8 @@ migration = build_metatable_migration_provider(
     metatable_models=VALMER_MIGRATION_MODELS,
     include_name_hook=_include_valmer_name,
     include_object_hook=_include_valmer_object,
+    # The branch's whole declaration: this provider is the repository's only one.
+    branch_access=BRANCH_ACCESS,
 )
 
 

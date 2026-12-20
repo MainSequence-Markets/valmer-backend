@@ -63,8 +63,10 @@
   And Namespaces" in `docs/deployment.md`). The push needs a person the
   platform resolves (a linked GitHub account), because every workload
   declares view on the `MetaTables` repository's branch. The workload Users of
-  the nineteen Jobs and both APIs are Team members (2026-11-09); a Job or
-  release a later push creates has a new workload User, which must be added.
+  the nineteen Jobs and both APIs are Team members (2026-11-09); since
+  MetaTables 0.1.93 they hold `editor` on `valmer_connectors` from their branch
+  (`BRANCH_ACCESS`), so a Job or release a later push creates needs no grant
+  and joins no Team.
   Then point `ValmerConnectorsMonitor` at the release by repository and key
   and push its static-site declaration. Navigation placement remains a
   separate explicit human grant.
