@@ -205,7 +205,7 @@ MARKETS_KEY_TABLES = (
 
 
 def apply_baseline(database: Path) -> None:
-    """Create the Markets key tables, then run revision 0001 on a SQLite file."""
+    """Create the Markets key tables, then run revision 0003 on a SQLite file."""
 
     scripts = ScriptDirectory.from_config(
         alembic_config_for_provider(migration, sqlalchemy_url="sqlite://")
@@ -216,16 +216,29 @@ def apply_baseline(database: Path) -> None:
             for statement in MARKETS_KEY_TABLES:
                 connection.exec_driver_sql(statement)
             with Operations.context(MigrationContext.configure(connection)):
-                scripts.get_revision("0001").module.upgrade()
+                scripts.get_revision("0003").module.upgrade()
     finally:
         engine.dispose()
+
+
+class ValmerRevisionIdTests(unittest.TestCase):
+    """The baseline keeps 0003, the revision a database that applied 0001 to 0003 records."""
+
+    def test_a_database_at_0003_has_nothing_to_apply(self):
+        scripts = ScriptDirectory.from_config(
+            alembic_config_for_provider(migration, sqlalchemy_url="sqlite://")
+        )
+
+        self.assertEqual(scripts.get_heads(), ["0003"])
+        self.assertIsNone(scripts.get_revision("0003").down_revision)
+        self.assertEqual(list(scripts.iterate_revisions("heads", "0003")), [])
 
 
 class ValmerAssetDetailsCascadeTests(unittest.TestCase):
     """A Valmer details row belongs to its Asset: deleting the Asset deletes it.
 
     MetaTables registers cascading foreign keys since 0.1.17, so the model and
-    revision 0001 keep ON DELETE CASCADE.
+    revision 0003 keep ON DELETE CASCADE.
     """
 
     def test_model_cascades_asset_deletes_to_details(self):
@@ -234,11 +247,11 @@ class ValmerAssetDetailsCascadeTests(unittest.TestCase):
         self.assertEqual(key.target_fullname, f"{AssetTable.__table__.fullname}.uid")
         self.assertEqual(key.ondelete, "CASCADE")
 
-    def test_revision_0001_deletes_details_with_their_asset_on_sqlite(self):
+    def test_revision_0003_deletes_details_with_their_asset_on_sqlite(self):
         scripts = ScriptDirectory.from_config(
             alembic_config_for_provider(migration, sqlalchemy_url="sqlite://")
         )
-        self.assertEqual(scripts.get_heads(), ["0001"])
+        self.assertEqual(scripts.get_heads(), ["0003"])
         asset_uid = "a" * 32
 
         with tempfile.TemporaryDirectory() as directory:
@@ -279,7 +292,7 @@ class ValmerAssetDetailsCascadeTests(unittest.TestCase):
 
 
 class ValmerTimeSeriesInstanceMigrationTests(unittest.TestCase):
-    """Revision 0001 creates Valmer's curve, fixing and Index-value tables in its namespace."""
+    """Revision 0003 creates Valmer's curve, fixing and Index-value tables in its namespace."""
 
     def test_instances_copy_the_core_storage_contracts(self):
         from msm_pricing.time_index.curves.storage import DiscountCurvesStorage
@@ -311,7 +324,7 @@ class ValmerTimeSeriesInstanceMigrationTests(unittest.TestCase):
                 self.assertEqual(instance.__index_names__, core.__index_names__)
                 self.assertLessEqual(len(name), 63)
 
-    def test_revision_0001_creates_no_markets_table(self):
+    def test_revision_0003_creates_no_markets_table(self):
         """Markets migrates its own tables, ms_markets__index_values__t_1d included."""
 
         with tempfile.TemporaryDirectory() as directory:
@@ -348,7 +361,7 @@ class ValmerTimeSeriesInstanceMigrationTests(unittest.TestCase):
             },
         )
 
-    def test_revision_0001_creates_both_instances_on_sqlite(self):
+    def test_revision_0003_creates_both_instances_on_sqlite(self):
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "valmer.sqlite"
             apply_baseline(database)
@@ -366,7 +379,7 @@ class ValmerTimeSeriesInstanceMigrationTests(unittest.TestCase):
                 connection.close()
 
 
-    def test_revision_0001_creates_valmer_daily_index_values_on_sqlite(self):
+    def test_revision_0003_creates_valmer_daily_index_values_on_sqlite(self):
         table_name = ValmerDailyIndexValuesStorage.__table__.name
         self.assertEqual(table_name, "valmer_connectors__index_values__t_1d")
 

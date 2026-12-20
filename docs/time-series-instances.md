@@ -21,9 +21,9 @@ here before reading it to the end.
 
 | Series | Valmer table | Markets table it replaces (copy source) | Found by Markets through |
 | --- | --- | --- | --- |
-| Discount curves | `valmer_connectors__discountcurvests__valmer` (`valmer_connectors.DiscountCurvesTS.valmer`, revision `0001`) | `ms_markets__discountcurvests` (`DiscountCurvesTS`) | the default market-data set's `discount_curves` binding |
-| Index fixings | `valmer_connectors__indexfixingsts__valmer` (`valmer_connectors.IndexFixingsTS.valmer`, revision `0001`) | `ms_markets__indexfixingsts` (`IndexFixingsTS`) | the `interest_rate_index_fixings` binding |
-| Daily Index values | `valmer_connectors__index_values__t_1d` (`valmer_connectors.IndexValuesTS.1d`, revision `0001`) | none since 0.3.0 (see "Daily Index Values") | the Index dataset catalog, which discovers it |
+| Discount curves | `valmer_connectors__discountcurvests__valmer` (`valmer_connectors.DiscountCurvesTS.valmer`, revision `0003`) | `ms_markets__discountcurvests` (`DiscountCurvesTS`) | the default market-data set's `discount_curves` binding |
+| Index fixings | `valmer_connectors__indexfixingsts__valmer` (`valmer_connectors.IndexFixingsTS.valmer`, revision `0003`) | `ms_markets__indexfixingsts` (`IndexFixingsTS`) | the `interest_rate_index_fixings` binding |
+| Daily Index values | `valmer_connectors__index_values__t_1d` (`valmer_connectors.IndexValuesTS.1d`, revision `0003`) | none since 0.3.0 (see "Daily Index Values") | the Index dataset catalog, which discovers it |
 
 The curve and fixing instances are built with
 `msm.storage_instances.configured_time_index_instance`, the Index-value table
@@ -44,7 +44,7 @@ rollback target.
 
 Daily Index values have no move since 0.3.0. The Markets table
 `ms_markets__index_values__t_1d` belongs to Markets, whose own revision `0039`
-creates it; Valmer's revision `0001` creates no Markets table, and Valmer's
+creates it; Valmer's revision `0003` creates no Markets table, and Valmer's
 migration provider registers none, so a fresh Environment migrates without any
 role on `mainsequence.markets` (valmer-connectors#4). Valmer neither writes nor
 reads it.
@@ -114,9 +114,10 @@ it would find a provider instance of them.
    ("Workflow Declarations" in `docs/deployment.md`), so check it again right
    after the push, or run the whole procedure between two scheduled runs
    (`0 13 * * 1-5`).
-2. **Push.** `migrate-valmer` applies revision `0001` before the
-   API rolls out (`metatables migrations current --provider
-   valmer_connectors.migrations:migration` reports `0001`). Every Job takes the
+2. **Push.** `migrate-valmer` brings the Environment to revision `0003`
+   before the API rolls out (`metatables migrations current --provider
+   valmer_connectors.migrations:migration` reports `0003`); an Environment
+   already at `0003` has nothing to apply. Every Job takes the
    new image and from then on writes and reads only Valmer's tables, which are
    still empty.
 3. **Grant readers.** Grant `data_viewer` on Valmer's three tables to their

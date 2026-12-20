@@ -261,7 +261,7 @@ def test_migration_job_applies_only_the_valmer_provider(monkeypatch, capsys) -> 
 
     def upgrade_application(provider: str) -> dict[str, object]:
         calls.append(provider)
-        return {"revision": "0001", "migrated": False, "data_source_uid": "source-1"}
+        return {"revision": "0003", "migrated": False, "data_source_uid": "source-1"}
 
     monkeypatch.setattr(metatables, "upgrade_application", upgrade_application)
 
@@ -272,7 +272,7 @@ def test_migration_job_applies_only_the_valmer_provider(monkeypatch, capsys) -> 
     assert MIGRATION_JOB_PROVIDERS == (VALMER_MIGRATION_PROVIDER,)
     assert calls == ["valmer_connectors.migrations:migration"]
     assert capsys.readouterr().out == (
-        "valmer_connectors.migrations:migration: 0001 (already current) on source-1\n"
+        "valmer_connectors.migrations:migration: 0003 (already current) on source-1\n"
     )
 
 

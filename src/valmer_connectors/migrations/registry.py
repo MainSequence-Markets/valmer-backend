@@ -14,9 +14,9 @@ def _metatable_provider_model_sources() -> list[type[MarketsBase]]:
         ValmerAssetDetailsTable,
         ValmerVectorPricesStorage,
         # Valmer's instances of the Markets discount-curve and Index-fixing
-        # storages (ms-markets ADR 0047), created by revision 0001.
+        # storages (ms-markets ADR 0047), created by revision 0003.
         *valmer_time_series_instances(),
-        # Valmer's own daily Index-value table, created by revision 0001.
+        # Valmer's own daily Index-value table, created by revision 0003.
         ValmerDailyIndexValuesStorage,
     ]
 
