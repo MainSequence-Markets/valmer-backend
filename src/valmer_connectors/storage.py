@@ -5,12 +5,12 @@ each in its own namespace, migrated by its own revisions:
 
 - discount curves (TIIE, SOFR, USD/MXN cross-currency, MXN government) in
   ``valmer_connectors__discountcurvests__valmer`` and Banxico Index fixings in
-  ``valmer_connectors__indexfixingsts__valmer`` (revision ``0001``): instances
+  ``valmer_connectors__indexfixingsts__valmer`` (revision ``0003``): instances
   of the Markets storage contracts, declared as classes (ms-markets ADR 0066), found by Markets
   through the ``storage_table_uid`` of the default pricing market-data set's
   bindings, which the registry seed writes;
 - canonical daily Index values in ``valmer_connectors__index_values__t_1d``
-  (revision ``0001``, ``ValmerDailyIndexValuesStorage`` in
+  (revision ``0003``, ``ValmerDailyIndexValuesStorage`` in
   ``valmer_connectors.data_nodes.canonical_index_values``), found by Markets'
   Index dataset catalog.
 

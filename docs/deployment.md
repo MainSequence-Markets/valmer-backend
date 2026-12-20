@@ -16,7 +16,7 @@ decides what deploys. It declares the control-plane FastAPI release, the
   active as soon as the commit image is verified, before the migration runs
   (see [Workflow Declarations](#workflow-declarations));
 - every workload declares `reader` on the MetaTables repository's branch, every
-  workload that calls the Markets API also on the `MainSequenceMarkets`
+  workload that calls the Markets API also on the `ms-markets-backend`
   branch, and the API declares `runner` on the eighteen Jobs (see
   [Teams And Namespaces](#teams-and-namespaces) for table access and
   [Markets API Access](#markets-api-access) for registry writes).
@@ -25,15 +25,15 @@ Push only when the Environment is ready for this image:
 
 - its MetaTables API, the API release of the `MetaTables` repository's branch
   in that Environment, runs the release of the locked `mainsequence-metatable`
-  client (0.1.93; ms-markets 6.5.1 needs 0.1.92 or later). Keep the client and the
+  client (0.1.93; ms-markets 6.6.0 needs 0.1.92 or later). Keep the client and the
   API on one release. Clients since
   0.1.35 ignore unknown `/runtime-context/` fields, so the failure of the 0.1.20
   client against an API on 0.1.18 or older
   ([MetaTables issue #33](https://github.com/mainsequence-projects/MetaTables/issues/33))
   no longer applies;
-- its ms-markets deployment runs 6.5.1, that deployment's migration Job has
+- its ms-markets deployment runs 6.6.0, that deployment's migration Job has
   applied revision `0040` in the same DataSource (see [Migrations](#migrations)),
-  and its Markets API (the `api` release of the `MainSequenceMarkets`
+  and its Markets API (the `api` release of the `ms-markets-backend`
   repository) is deployed;
 - a person or a people-only Team owns `valmer_connectors`, and, while the
   one-off move remains, Valmer's code repository branch holds the table roles
@@ -137,7 +137,7 @@ tables, so `migrate-valmer` fails, and blocks the API, until the ms-markets
 deployment's migration Job has succeeded there.
 
 The asset-details key to `ms_markets__asset.uid` is `ON DELETE CASCADE`, as
-revision `0001` declares; MetaTables registers cascading foreign keys since
+revision `0003` declares; MetaTables registers cascading foreign keys since
 0.1.17.
 
 Do not run `metatables migrations upgrade` or `downgrade` against a hosted
@@ -213,7 +213,7 @@ MetaTables repository's branch in its Environment, which a workload needs to
 discover that Environment's MetaTables API. Without it `upgrade_application`
 and every table read or write fail to resolve the API. Every workload except
 `migrate-valmer`, `pipeline-verification` and `time-series-backfill` also declares
-`{repository: MainSequenceMarkets, policy: reader}`, which it needs to discover
+`{repository: ms-markets-backend, policy: reader}`, which it needs to discover
 the Markets API (see [Markets API Access](#markets-api-access)). A grant on another
 repository's branch needs a push that the platform resolves to a person (a
 member whose GitHub account an Organization admin linked) who manages the
@@ -297,8 +297,9 @@ every application that reads Valmer's daily Index values need `data_viewer` on
 `migrate-valmer` needs no role on `mainsequence.markets`: since 0.3.0 the
 migration provider registers only tables in `valmer_connectors`
 (valmer-connectors#4), and the MetaTables runner reserves and finalizes only the
-provider's models. Revision `0001` creates no Markets table:
-`ms_markets__index_values__t_1d` is Markets' own (its revision `0039`). These grants follow the MetaTables permission matrix
+provider's models. Revision `0003` creates no Markets table:
+`ms_markets__index_values__t_1d` is Markets' own (its revision `0039`). These
+grants follow the MetaTables permission matrix
 (`security/permissions.md` in the `metatables-migrations` skill); confirm them
 in each Environment before removing the old namespace-wide grant.
 
@@ -316,7 +317,7 @@ not through MetaTables grants on `mainsequence.markets`:
   `valmer_connectors.runtime.use_markets_api()`: every Job script that touches
   Markets, the `valmer-connectors` CLI and the control-plane API module. The
   backend finds the Markets API (the FastAPI release `api` of the
-  `MainSequenceMarkets` repository) on the first row call; `MARKETS_API_URL`
+  `ms-markets-backend` repository) on the first row call; `MARKETS_API_URL`
   and `MARKETS_API_TOKEN` select a local one;
 - `bootstrap_runtime()` attaches only Valmer's own tables (none in
   `mainsequence.markets`); `Asset.filter`/`Asset.upsert_many`, `Index.upsert_many`,
@@ -329,7 +330,7 @@ not through MetaTables grants on `mainsequence.markets`:
 
 In each Environment the workflow grants every workload except `migrate-valmer`,
 `pipeline-verification` and `time-series-backfill` `reader` on the
-`MainSequenceMarkets` branch. That grant is what lets a workload reach the
+`ms-markets-backend` branch. That grant is what lets a workload reach the
 Markets API and write through it.
 
 The control-plane API reads current pricing details through the Markets API
@@ -559,33 +560,48 @@ For the API, read the branch's workflow runs (MCP `code_repository_branch.get`
 with `include: "workflow_runs"`) and confirm the `migrate` step's JobRun
 succeeded before the `deploy_api` DeploymentRun started. The Job's log has one
 line per provider, for example
-`valmer_connectors.migrations:migration: 0001 (migrated) on <DataSource UID>`
-the first time and `0001 (already current)` afterwards.
+`valmer_connectors.migrations:migration: 0003 (migrated) on <DataSource UID>`
+the first time and `0003 (already current)` afterwards.
 `metatables migrations current` only reads the deployed revision.
 
 ## MetaTables 0.1.93 Local Migration Check (2026-12-20)
 
-No Environment had applied Valmer's revisions, so revisions `0001` to `0003`
-were replaced by one baseline, `0001_valmer_baseline`. The old `0001` also
-created `ms_markets__index_values__t_1d`, which Markets creates itself since its
-revision `0039`, so it failed with `table ... already exists` on any database
-that ms-markets 6 had migrated first. The new baseline was autogenerated on a
-fresh, isolated local SQLite runtime that held the ms-markets 6.5.1 schema
-(revision `0040`):
+Revisions `0001` to `0003` were replaced by one baseline,
+`0003_valmer_baseline`, which keeps the id of their head. Production had
+applied them and records `0003` in `valmer_connectors__alembic_version`, so the
+same code finds nothing to apply there and builds a fresh database in one step.
+A database that stopped at the old `0001` or `0002` cannot use the baseline.
+The old `0001` also created `ms_markets__index_values__t_1d`, which Markets
+creates itself since its revision `0039`, so it failed with `table ... already
+exists` on any database that ms-markets 6 had migrated first.
 
-- `metatables --local migrations upgrade --provider valmer_connectors.migrations:migration`
-  reached `0001` and finalized six tables as `active` with `failed_count: 0`,
-  all in `valmer_connectors` under provider key
-  `valmer_connectors:valmer_connectors`: the version table, the asset details,
-  the price vector, the curve and fixing instances and the daily Index values.
-  A second run migrated nothing.
-- A revision autogenerated afterwards was empty: the models and the baseline
-  match.
-- Every Valmer table has the same columns, keys and indexes as in revisions
-  `0001` to `0003`.
+The first version of this change named the baseline `0001`, on the wrong
+assumption that no Environment had applied the old revisions. Production's
+`migrate-valmer` Job then failed with `Can't locate revision identified by
+'0003'` (JobRun 20772, 2026-12-20).
+
+The baseline was autogenerated against the ms-markets 6.5.1 schema (revision
+`0040`). Two isolated local SQLite runtimes checked it with
+`metatables --local migrations upgrade --provider valmer_connectors.migrations:migration`:
+
+- A database built as Production's was: Markets at `0038`, then the old
+  revisions `0001` to `0003`, then Markets to `0040`, whose revision `0039`
+  adopts the `ms_markets__index_values__t_1d` that the old `0001` created. The
+  baseline code reported `0003` with `migrated: False` and six tables `active`,
+  `failed_count: 0`. A revision autogenerated afterwards was empty: the schema
+  the old revisions built matches the models.
+- A fresh database with Markets at `0040`: the upgrade ran `-> 0003, valmer
+  baseline` and finalized six tables as `active` with `failed_count: 0`, all in
+  `valmer_connectors` under provider key `valmer_connectors:valmer_connectors`:
+  the version table, the asset details, the price vector, the curve and fixing
+  instances and the daily Index values. A second run migrated nothing.
+
+Both checks were run again with ms-markets 6.6.0, whose Markets schema head is
+still `0040`, with the same results; the probe autogenerate on the
+Production-like database was again empty.
 
 SQLite does not exercise PostgreSQL; the hosted `migrate-valmer` Job is
-unverified until its first workflow run.
+unverified until its next workflow run.
 
 ## MetaTables 0.1.34 Local Migration Check (2026-10-11, 2026-10-14)
 

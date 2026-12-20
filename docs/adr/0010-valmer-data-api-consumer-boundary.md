@@ -292,7 +292,9 @@ source path `api/valmer_data_api/main.py`:
   existing keys do not change.
 - Its deploy step waits for the `migrate` step, as `deploy_api` does.
 - It declares `reader` on the `MetaTables` branch, and on the
-  `MainSequenceMarkets` branch if it reads Markets registries. It declares no
+  `MainSequenceMarkets` branch if it reads Markets registries. (Amended
+  2026-12-20: that repository is `ms-markets-backend` on the platform since the
+  Azure tenancy was rebuilt; the workflow names it.) It declares no
   Secret, Constant or Bucket and launches no Job.
 - Its workload User joins the Valmer Team, which grants it `data_viewer` on
   the tables it reads.

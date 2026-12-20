@@ -227,14 +227,14 @@ and key.
 The two repositories must be released in dependency order:
 
 1. confirm that the Environment's MetaTables API runs the locked client's release, that its
-   ms-markets deployment runs 6.5.1, has applied revision `0040` in the same DataSource and
+   ms-markets deployment runs 6.6.0, has applied revision `0040` in the same DataSource and
    serves the Markets API, and that Valmer's branch holds the grants "Teams And Namespaces" lists
    (see "Publishing", "Teams And Namespaces" and "Markets API Access" in `docs/deployment.md`),
    then push `valmer-connectors`. Its API 3.0.0 workflow declares the FastAPI
    release by `source_path` (`api/valmer_control_plane/main.py`) with every-commit automatic
    redeployment, three retained revisions, and the platform's default static-site CORS policy,
    gates it on the `migrate-valmer` Job, keeps the pipeline Jobs outside the graph, declares
-   MetaTables branch access on every workload, MainSequenceMarkets branch access on every workload
+   MetaTables branch access on every workload, ms-markets-backend branch access on every workload
    that calls the Markets API, and grants the API `runner` on the Jobs it launches.
    The new Jobs' workload Users need no grant: their branch gives them `editor` on
    `valmer_connectors` (see "Teams And Namespaces" in `docs/deployment.md`);

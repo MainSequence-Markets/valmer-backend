@@ -10,7 +10,7 @@ name: valmer-control-plane-api
 # Every workload reaches the Environment's MetaTables API, so each declares
 # reader on the MetaTables repository's branch. Every workload that reaches
 # Markets registries through the Markets API (ms-markets ADR 0047) also
-# declares reader on the MainSequenceMarkets branch, which lets it find that API;
+# declares reader on the ms-markets-backend branch, which lets it find that API;
 # the migration Job and the read-only verification Job do not. The
 # control-plane API also declares runner on every Job it launches: a workload
 # sees and runs only the Jobs granted to it, and the API only lists those Jobs,
@@ -41,7 +41,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
       # The JOB_LAUNCH_PROFILES of src/valmer_connectors/control_plane/catalog.py.
       resources:
@@ -99,7 +99,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: migrate-valmer
@@ -144,7 +144,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: vector-onedrive-refresh
@@ -164,7 +164,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: vector-metatable-refresh
@@ -184,7 +184,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: irs-mxn-quotes-refresh
@@ -204,7 +204,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: irs-usd-quotes-refresh
@@ -224,7 +224,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: banxico-fixings-refresh
@@ -244,7 +244,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: banxico-tiie-fixings-refresh
@@ -264,7 +264,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: fred-reference-rates-refresh
@@ -284,7 +284,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: banxico-policy-refresh
@@ -304,7 +304,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: tiie-curve-refresh
@@ -324,7 +324,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: sofr-curve-refresh
@@ -344,7 +344,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: xccy-curve-refresh
@@ -364,7 +364,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: xccy-curve-rebuild
@@ -384,7 +384,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: government-curve-refresh
@@ -404,7 +404,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: standard-pipeline-refresh
@@ -428,7 +428,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   - key: pipeline-verification
@@ -469,7 +469,7 @@ resources:
       branches:
         - repository: MetaTables
           policy: reader
-        - repository: MainSequenceMarkets
+        - repository: ms-markets-backend
           policy: reader
 
   # Copies Valmer's curves, fixings and daily Index values from the core

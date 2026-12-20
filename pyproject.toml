@@ -17,7 +17,8 @@ dependencies = [
     # Exactly the ms-markets release the Environment's Markets deployment runs.
     # 6.5.1 is the first line that imports with mainsequence-metatable 0.1.93;
     # its time-series instances are class statements (ms-markets ADR 0066).
-    "ms-markets==6.5.1",
+    # 6.6.0 finds the Markets API in the ms-markets-backend repository.
+    "ms-markets==6.6.0",
     "pandas-market-calendars>=5.4.0",
     "plotly>=6.8.0",
     "quantlib>=1.42.1",

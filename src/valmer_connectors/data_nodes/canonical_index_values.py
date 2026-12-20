@@ -22,7 +22,7 @@ from valmer_connectors.markets import VALMER_MARKETS_NAMESPACE, VALMER_MARKETS_S
 
 # Valmer's own canonical daily Index values (ms-markets ADR 0047, decision 4):
 # valmer_connectors__index_values__t_1d, identifier valmer_connectors.IndexValuesTS.1d,
-# in the valmer_connectors namespace, created by revision 0001. MarketsBase is the
+# in the valmer_connectors namespace, created by revision 0003. MarketsBase is the
 # declarative base of Valmer's own tables, so its migration provider owns it with them.
 class ValmerDailyIndexValuesStorage(IndexValuesInstance, MarketsBase):
     __cadence__ = "1d"
